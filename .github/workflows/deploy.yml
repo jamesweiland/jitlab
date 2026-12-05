@@ -1,0 +1,17 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      packages: write
+    uses: jamesweiland/deploy-workflows/.github/workflows/deploy.yml@main
+    with:
+      image: jitlab
+      service: jitlab
+    secrets: inherit
