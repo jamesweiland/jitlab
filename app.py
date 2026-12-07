@@ -13,7 +13,6 @@ from merge_requests import fetch_entity, parse_merge_request_url
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(threadName)s %(name)s %(message)s")
 
 GITLAB_TOKEN = os.environ["GITLAB_TOKEN"]
-OWNER_USER_ID = "U0BGETVALMS"
 GITLAB_ERRORS = (urllib.error.URLError, TimeoutError)
 LISTENER_WORKERS = 10
 SLACK_MAX_LINKS_PER_EVENT = 5
@@ -60,9 +59,6 @@ def unfurl_merge_requests(event, client, context, logger):
     started = time.monotonic()
     queued = started - context["received_at"]
     supported = sum(parse_merge_request_url(link["url"]) is not None for link in event["links"])
-    if event.get("user") != OWNER_USER_ID and not event.get("is_unfurl_refresh"):
-        logger.info("link_shared skipped links=%d supported=%d queued_seconds=%.3f", len(event["links"]), supported, queued)
-        return
 
     fetched_entities = gitlab_fetchers.map(lambda link: fetch_entity_or_none(link["url"], logger), event["links"])
     entities = [entity for entity in fetched_entities if entity is not None]
